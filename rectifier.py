@@ -48,7 +48,11 @@ def rectify_article(article_id: str):
     ai_generated_content = get_ai_generated_article(article_id)
     
     # PLUG YOUR CUSTOM RECTIFIER HERE
-    rectified_content = run(ai_generated_content)
+    article_map = get_article_mapping(article_id)
+    source_text = open(article_map["source_file"], "r").read()
+
+    rectified_content = run(ai_generated_content, source_text)
+    #rectified_content = run(ai_generated_content)
     ###################################
     
     save_rectified_article(article_id, rectified_content)

@@ -1,0 +1,95 @@
+# AI Article Rectifier
+
+## Overview
+
+The **AI Article Rectifier** automatically fixes factual inaccuracies in AI-generated articles by cross-referencing them with their source articles.
+**Key Principles:**
+
+* **Accuracy:** Correct all factual errors.
+* **Preservation:** Maintain original tone, style, structure, and correct sentences.
+
+**Input:** AI-generated article + source article
+**Output:** Rectified article with precise factual corrections.
+
+---
+
+## Setup
+
+1. **Create Virtual Environment & Install Dependencies**
+
+```bash
+python -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+```
+
+2. **Configure `.env`**
+   Add LLM credentials:
+
+```
+LLM_API_BASE="your_api_base"
+LLM_API_KEY="your_api_key"
+```
+
+3. **Requirements**
+
+* `litellm` – LLM interaction
+* `python-dotenv` – Load API keys
+* `requests` – HTTP requests (if needed)
+
+---
+
+## Implementation Highlights
+
+* **Logic Update:**
+
+  * Modified `rectify_article()` to use source text:
+
+    ```python
+    article_map = get_article_mapping(article_id)
+    source_text = open(article_map["source_file"]).read()
+    rectified_content = run(ai_generated_content, source_text)
+    ```
+  * `run()` now cross-checks AI content against source, fixing only factual errors while keeping correct content untouched.
+
+* **Prompt Design:**
+
+  * Only fix factual inaccuracies
+  * Preserve correct sentences, tone, style, and structure
+  * Output plain text only
+
+* **Execution Efficiency:**
+
+  * One LLM call per article
+  * Fully reproducible pipeline, no manual intervention
+
+---
+
+## Usage
+
+* **Test single article:**
+
+```bash
+python rectifier.py test --count 1
+```
+
+* **Test first 16 articles:**
+
+```bash
+python rectifier.py test --count 16
+```
+
+* **Rectify all 104 articles:**
+
+```bash
+python rectifier.py rectify-all
+```
+
+**Output:** Rectified articles saved in `rectified_articles/`.
+![alt text](image.png)
+
+---
+
+## Approach
+
+The system acts as a **surgical editor**: cross-references source text to fix only errors while leaving correct content untouched. Ensures **accuracy-first rectification** with minimal unnecessary changes and full reproducibility.
